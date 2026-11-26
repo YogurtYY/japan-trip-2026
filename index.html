@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#203d35">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>日本十日漫游｜城市实景照片版</title>
+<link rel="preconnect" href="https://unpkg.com"><link rel="preconnect" href="https://tiles.openfreemap.org">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css">
+<style>
+:root{--ink:#382d2a;--muted:#88756d;--maple:#a83f32;--maple-dark:#642c2b;--rust:#c46b42;--amber:#d5a15b;--cream:#fbf5e9;--paper:#fffdf8;--line:#eadfd1;--moss:#596b50;--sage:#eef0e6;--blue:#557a85}
+*{box-sizing:border-box}
+body{margin:0;background:#eee7dc;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.65;background-image:radial-gradient(#c18a5b18 .8px,transparent .8px);background-size:14px 14px}
+a{color:#934338;text-decoration:none}a:hover{text-decoration:underline;color:#642c2b}button{font:inherit;cursor:pointer}
+.app{max-width:1080px;margin:auto;background:var(--paper);min-height:100vh;box-shadow:0 0 55px #53372a16}
+.hero{background:linear-gradient(112deg,#542b2c 0%,#813b32 48%,#b45b3c 100%);color:#fff8ed;padding:30px 22px 25px;position:relative;overflow:hidden;border-bottom:4px solid #d5a15b}
+.hero:before{content:"";position:absolute;inset:0;opacity:.13;background:repeating-linear-gradient(135deg,transparent 0 17px,#fff 18px 19px,transparent 20px 38px);mask-image:linear-gradient(90deg,black,transparent 80%)}
+.hero:after{content:"🍁";position:absolute;font-size:180px;right:4%;top:-42px;opacity:.13;transform:rotate(18deg);filter:grayscale(.2)}
+.eyebrow{font-size:11px;letter-spacing:2.5px;color:#f3d8bd;position:relative;z-index:1}.hero h1{font-family:"Songti SC","Noto Serif CJK SC",serif;font-size:34px;line-height:1.15;margin:9px 0 10px;letter-spacing:3px;position:relative;z-index:1}.hero p{margin:4px 0;color:#f4dfce;font-size:13px;position:relative;z-index:1}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:15px;position:relative;z-index:1}.chip{border:1px solid #f7dfc26b;border-radius:3px;padding:4px 10px;font-size:10px;color:#fff4e7;background:#ffffff0d;letter-spacing:.5px}
+.toptools{display:flex;gap:8px;flex-wrap:wrap;margin-top:17px;position:relative;z-index:2}.toptools button{border:1px solid #f4d9c17a;background:#fff1e51a;color:#fff8ed;border-radius:5px;padding:8px 11px;font-size:12px}.toptools button:hover{background:#fff1e53a}
+.nav{position:sticky;top:0;z-index:900;background:#fffaf1ed;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:10px 12px;display:flex;gap:7px;overflow:auto}.nav button{border:1px solid #e7d8c8;background:#fffdf8;border-radius:5px;padding:8px 11px;white-space:nowrap;color:#6f5045;font-size:12px;flex:0 0 auto}.nav button.active{background:#873b32;color:#fff8ee;border-color:#873b32;box-shadow:0 3px 8px #873b3228}
+main{padding:18px 14px 112px}.dayhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:4px 0 12px}.dayhead h2{font-family:"Songti SC","Noto Serif CJK SC",serif;font-size:24px;line-height:1.3;margin:2px 0 5px;color:#572f2c}.sub{font-size:12px;color:var(--muted)}.daynum{font-size:31px;color:#d7b79d;font-weight:700;line-height:1}.daynum small{font-size:12px;color:#a98772}
+.city-scene{height:178px;border-radius:9px;overflow:hidden;position:relative;margin:10px 0 16px;background:#e9d7bd;border:1px solid #e3cbb2;box-shadow:0 5px 18px #633b2410}.city-scene img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 48%;filter:saturate(.94) contrast(1.02)}.city-scene:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(37,22,18,.58),rgba(37,22,18,.08) 68%),linear-gradient(0deg,rgba(37,22,18,.35),transparent 45%);pointer-events:none}.scene-credit{position:absolute;right:10px;bottom:8px;z-index:2;font-size:9px;color:#fff9ef;text-shadow:0 1px 4px #251713;text-decoration:underline;text-underline-offset:2px}.scene-caption{position:absolute;left:15px;bottom:12px;color:#fff9ef;text-shadow:0 1px 5px #42231f99;font-size:12px;letter-spacing:1px}.scene-caption b{font-family:"Songti SC","Noto Serif CJK SC",serif;font-size:19px;display:block;letter-spacing:2px}
+.card{background:#fffefa;border:1px solid var(--line);border-radius:9px;padding:15px;margin:12px 0;box-shadow:0 3px 14px #6a46300a}.card h3{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:#633b32}.tag{font-size:10px;background:#f5e7d8;color:#99533c;border-radius:3px;padding:3px 8px;font-weight:650}
+.summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric{background:#faf2e6;border:1px solid #f0e3d3;border-radius:6px;padding:10px;min-width:0}.metric b{display:block;font-size:12px;color:#75473b}.metric span{font-size:12px;color:#796a5e}
+#map{height:330px;border-radius:7px;z-index:1;background:#e9eee8;overflow:hidden}.maphint{font-size:11px;color:var(--muted);margin-top:7px}.timeline{position:relative;margin-left:7px}.timeline:before{content:"";position:absolute;left:6px;top:5px;bottom:6px;width:1px;background:#e4cdb8}.stop{position:relative;padding:0 0 14px 25px}.stop:before{content:"";position:absolute;left:1px;top:7px;width:11px;height:11px;background:#b44d38;border:2px solid white;border-radius:50%;box-shadow:0 0 0 1px #dfb49a}.stop b{font-size:13px}.stop p{font-size:12px;color:#796d64;margin:2px 0}.copy{white-space:pre-line;font-size:13px;color:#51443d}
+.callout{background:#f8eddf;border-left:3px solid var(--rust);padding:11px 12px;border-radius:5px;font-size:12px;margin-top:8px}.warning{background:#fbefec;border-left-color:var(--maple)}.good{background:#eef3e9;border-left-color:var(--moss)}.info{background:#edf3f3;border-left-color:var(--blue)}
+.alert{padding:11px 12px;border-radius:6px;margin:8px 0;font-size:12px;border-left:3px solid var(--amber);background:#fbf3e8}.alert.warn{background:#fbefec;border-color:var(--maple)}.alert.good{background:#eef3e9;border-color:var(--moss)}.alert.info{background:#edf3f3;border-color:var(--blue)}.alert b{display:block;margin-bottom:3px;font-size:12px}
+.links{display:flex;gap:8px;flex-wrap:wrap}.links a,.action{display:inline-flex;align-items:center;border:1px solid #ead8c7;border-radius:5px;padding:8px 10px;font-size:12px;background:#fffaf2;color:#8d4437}.check{display:flex;gap:9px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #f2e9df;font-size:13px}.check:last-child{border:0}.check input{margin-top:4px;accent-color:#a34836;width:17px;height:17px;flex-shrink:0}.check input:checked+span{text-decoration:line-through;color:#a49a90}
+.poolgrid{display:grid;grid-template-columns:1fr;gap:7px}.poolitem{display:flex;align-items:flex-start;gap:8px;border-bottom:1px solid #f2e9df;padding:7px 0;font-size:12px}.poolitem:last-child{border:0}.poolitem a{margin-left:auto;white-space:nowrap;font-size:11px;flex-shrink:0}textarea.note{width:100%;min-height:84px;resize:vertical;border:1px solid #e8d9c9;border-radius:6px;padding:10px;font:inherit;font-size:13px;line-height:1.6;color:var(--ink);background:#fffdf9}.small{font-size:11px;color:var(--muted)}.two{display:grid;grid-template-columns:1fr;gap:0}.footer{padding:18px;color:#a08f82;text-align:center;font-size:11px;border-top:1px solid var(--line)}
+.bottom{position:fixed;bottom:0;left:0;right:0;z-index:950;background:#fffaf1ee;backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:9px max(12px,env(safe-area-inset-right)) calc(9px + env(safe-area-inset-bottom));display:flex;justify-content:center}.bottom .inner{width:min(1000px,100%);display:flex;gap:8px}.bottom button{flex:1;border:0;border-radius:6px;background:#873b32;color:#fff8ed;padding:11px;font-size:13px}.bottom button.secondary{background:#f0e4d6;color:#71463a}.bottom button:disabled{opacity:.4;cursor:not-allowed}
+.global-alert{border:1px solid #efd8c8;background:#fff7ef;border-radius:8px;padding:13px 15px;margin:0 0 14px}.global-alert h3{font-size:14px;margin:0 0 8px;color:#8c4035}.global-alert ul{padding-left:18px;margin:0;font-size:12px;color:#68544a}.global-alert li{margin:4px 0}details summary{cursor:pointer;font-size:13px;font-weight:650}.source-list{display:grid;grid-template-columns:1fr;gap:7px;margin-top:10px}.source-list a{font-size:12px;border-bottom:1px solid #f2e9df;padding:6px 0}
+@media(min-width:720px){main{padding:25px 28px 120px}.hero{padding:38px 32px}.hero h1{font-size:40px}.nav{padding-left:28px}.card{padding:19px}.summary{grid-template-columns:repeat(4,minmax(0,1fr))}.two{grid-template-columns:1fr 1fr;gap:12px}.two .card{margin:12px 0}.poolgrid{grid-template-columns:1fr 1fr}.source-list{grid-template-columns:1fr 1fr}.city-scene{height:220px}}
+@media print{body{background:white}.app{box-shadow:none;max-width:none}.hero{background:#783a32!important;print-color-adjust:exact}.nav,.bottom,.toptools{display:none!important}main{padding:10px}.card{break-inside:avoid;box-shadow:none}.dayhead{break-after:avoid}#map{height:240px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="hero">
+  <div class="eyebrow">JAPAN · TRAVEL JOURNAL · 2026</div>
+  <h1>日本十日漫游</h1>
+  <p>11.27 — 12.06　澳门 / 大阪 / 京都 / 和歌山 / 白滨</p>
+  <p>行程原表 + 实时核查补充 + 地图路线 + 餐饮备选 + 个人记录</p>
+  <div class="chips"><span class="chip">10 DAYS</span><span class="chip">LOCAL H5</span><span class="chip">INTERACTIVE MAP</span><span class="chip">AUTUMN EDITION · 枫叶主题</span></div>
+  <div class="toptools">
+    <button id="exportNotes">导出我的记录</button>
+    <button id="printDay">打印当前日</button>
+    <button id="printAll">打印全部行程</button>
+  </div>
+</header>
+<nav class="nav" id="nav"></nav>
+<main id="content"></main>
+<div class="footer">
+  原始行程依据《行程计划1.0版.xlsx》；原表安排与补充核查分区展示。天气为2026-11-26日本当地时间查询的预报，可能变化；交通、预约、营业时间以运营方当天公告及你的预约凭证为准。地图采用 OpenFreeMap（OpenMapTiles / OpenStreetMap 数据），需联网；地图底图服务无 SLA 保证。
+</div>
+</div>
+<div class="bottom"><div class="inner">
+  <button class="secondary" id="prev">← 前一天</button>
+  <button id="today">定位今天</button>
+  <button class="secondary" id="next">后一天 →</button>
+</div></div>
+<script src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script>
+<script>
+const DATA = {"days":[{"date":"11月27日","dow":"星期五","city":"成都 → 澳门","title":"出发日 · 成都到澳门","stay":"澳门（住宿具体名称/地址未在原表中填写）","route":[["成都","成都"],["澳门","澳门"]],"stops":[{"name":"成都出发","lat":30.5728,"lon":104.0668,"note":"出发机场及航班信息请以机票为准"},{"name":"澳门","lat":22.1987,"lon":113.5439,"note":"住宿具体地址待补充"}],"itinerary":"成都—澳门","food":"原表未填写当天餐食安排。","foodlist":"","notes":"原表未填写特别提醒。建议出发前确认航班、澳门入境证件、机场往返交通、酒店入住时间及网络漫游/eSIM。","extra":"航班号、起飞/抵达时间、澳门酒店名称和地址尚未出现在原表中；本页不推测具体航班或酒店。建议保存酒店地址的中英文/葡文版本，方便打车。","weather":"澳门：晴到多云，约20–25℃，白天降水概率约11%。空气质量提示偏差，长时间户外活动留意个人感受。","sunset":"澳门日落约17:40（近似参考；以当天当地天文数据为准）","links":[["澳门天气","https://www.timeanddate.com/weather/macao/macau"],["澳门机场交通","https://www.macau-airport.com/"]],"weather_checked":"2026-11-26（日本当地时间）","alerts":[["出发资料待补","原表未填写航班号、起降时间及澳门住宿名称/门牌。网页不会推测这些信息；可在下方“我的补充记录”填写。","warn"]],"todos":["确认澳门段航班与机场交通","保存澳门住宿地址与入住信息","确认护照、签注/入境所需证件","检查网络/eSIM与支付方式"]},{"date":"11月28日","dow":"星期六","city":"澳门 → 大阪 → 京都","title":"入境日本 · 关西机场转京都","stay":"京都：23-1 Yakatachō, 下京区, 京都 600-8203, 日本","route":[["澳门","澳门"],["关西国际机场","Kansai International Airport"],["京都站","Kyoto Station"],["京都住宿","23-1 Yakatacho, Shimogyo Ward, Kyoto"]],"stops":[{"name":"澳门出发","lat":22.1987,"lon":113.5439,"note":"航班起飞时间需以机票为准"},{"name":"关西国际机场","lat":34.4347,"lon":135.244,"note":"兑换周游券/车票，入境后预留时间"},{"name":"京都站","lat":34.9858,"lon":135.7588,"note":"换乘、购票及地下美食街"},{"name":"京都住宿","lat":34.99,"lon":135.76,"note":"原表地址定位近似，请用地址链接复核"}],"itinerary":"澳门—大阪（航班12:45）—京都。原表记录：预计乘坐13:14或13:44发车的列车，车程约1.5小时。抵达住宿后，可回京都站用餐。","food":"优先：京都站地下美食街。备选：客万来まねきだこ 京都AVANTI店（章鱼小丸子拼盘）；京都站10楼拉面小路；伊势丹美食街。","foodlist":"京都站地下美食街；客万来まねきだこ 京都AVANTI店（章鱼小丸子拼盘）；京都站10楼拉面小路；伊势丹美食街。","notes":"关西机场兑换车票；京都兑换周游券；车站购买1日巴士券×4（原表计划）。原表注明购买地点：京都站前，JR京都站中央出口前巴士综合服务中心内。原表备选景点：御金神社、清水寺、琉璃光院、永观堂夜枫、贵船；东福寺夜枫备注5000（具体票价/项目含义待确认）。","extra":"先确认关西广域铁路周游券的兑换柜台、可乘列车范围和指定席预约要求。原表中的13:14/13:44是计划参考时间，不应视为已确认班次；当天请用JR西日本查询系统复核。若抵达京都较晚，不建议临时增加远距离景点，优先办理入住、吃饭和取票。","weather":"京都：约6–21℃；白天有阵雨可能（预报降水概率约55%），上午尤其建议带伞。抵达京都后主要在车站室内活动较稳妥。","sunset":"京都日落约16:45（当地时间，天文时刻）","links":[["JR西日本列车预约","https://www.westjr.co.jp/global/sc/"],["关西机场交通","https://www.kansai-airport.or.jp/cn/"],["京都天气（日本气象厅）","https://www.jma.go.jp/bosai/forecast/"],["京都站地图","https://www.google.com/maps/search/?api=1&query=Kyoto+Station"]],"weather_checked":"2026-11-26（日本当地时间）","alerts":[["机场到京都交通","原表中的13:14 / 13:44为计划参考时间，不是已确认班次。请以抵达关西机场后的实际时间、关西广域铁路周游券适用范围及预约凭证为准。","warn"],["京都巴士一日券","原表计划购买4张。购票地点、票种及当前发售方式建议当天在京都站中央口附近的官方窗口再次确认。","info"]],"todos":["关西机场兑换关西广域铁路周游券","核对机场至京都的实际列车与发车时间","确认是否需要领取指定席券","按原计划确认京都巴士票购买方式","入住后在京都站解决晚餐"]},{"date":"11月29日","dow":"星期日","city":"京都","title":"京都赏枫重点日","stay":"京都：23-1 Yakatachō, 下京区, 京都 600-8204, 日本","route":[["琉璃光院","Rurikoin Temple"],["东福寺","Tofukuji Temple"],["青莲院","Shoren-in Temple"],["贵船神社","Kifune Shrine"],["贵船口站","Kibuneguchi Station"],["出町柳","Demachiyanagi Station"]],"stops":[{"name":"琉璃光院","lat":35.0674,"lon":135.8122,"note":"09:20–09:40预约时段，务必按预约时间抵达"},{"name":"东福寺","lat":34.9762,"lon":135.773,"note":"赏枫；留意拥挤与步行时间"},{"name":"青莲院","lat":35.0074,"lon":135.782,"note":"原表标注冷门备选"},{"name":"贵船神社","lat":35.121,"lon":135.763,"note":"山路上坡较多，留足步行时间"},{"name":"贵船口站","lat":35.1053,"lon":135.7637,"note":"叡山电车换乘/回程站"},{"name":"出町柳站","lat":35.03,"lon":135.7728,"note":"叡山电车终点方向"}],"itinerary":"琉璃光院（09:20–09:40）→东福寺枫叶→青莲院（冷门备选）→贵船神社→傍晚乘叡山电车经枫叶隧道回程。原表另列：御金神社、檀王法林寺（招财黑猫）。 清水寺：需要在15:00前到达，预留时间等待并观赏清水寺晚霞。","food":"早餐：原表写“略（时间有限）”；备选 moment coffee kyōto。午餐需回市区：祇園 鰻 川藤（需预定，约3k–5k）；吟醸らーめん久保田（蘸面，店下午休息）。下午加餐：梅園 Umezono。晚餐：牛禅寿喜烧放题 / セアブラノ神（背脂之神拉面）/ 400℃ PIZZA KYOTO。","foodlist":"moment coffee kyōto（漂亮早饭）；祇園 鰻 川藤（需要预定3k-5k）；吟醸らーめん久保田（蘸面）；Goodman Roaster Kyoto（备选咖啡店）；牛禅寿喜烧放题（推荐第三挡？）；京都柳小路TAKA（立吞烧鸟*）；400℃ PIZZA KYOTO（肥美披萨*）；セアブラノ神（背脂之神拉面*）；梅園 Umezono（红豆年糕汤/酱油团子！*）；Advino 熟成牛排館（微微贵*）；アマム ダコタン（很顶的面包店，要预约*）；くちばしモダン（烧鸟6600套餐*）。","notes":"枫叶重点日。提前算好到贵船所需时间。贵船神社需要暴走一段山路。务必兼顾琉璃光院预约时段、贵船神社点灯和叡山电车回程末班车。 新增安排：清水寺需在15:00前到达，并在寺内/周边预留时间等待清水寺晚霞；请将此时间要求纳入当天交通与景点取舍。","extra":"当日日落约16:45，16:49左右进入叡山电车枫叶隧道点灯时段（以电车官方当日安排为准）。建议贵船行程不要拖到太晚；山间比京都市区更冷，穿防滑鞋。琉璃光院→东福寺→贵船属于跨区域移动，务必按实际交通重新核算，青莲院/御金神社/檀王法林寺作为弹性项，不要硬塞入主线。","weather":"京都：约3–14℃；上午阵雨概率较高，午后转晴概率上升。琉璃光院/贵船山区清晨体感更冷，带防水外套与防滑鞋。","sunset":"京都日落约16:45；民用暮光约延续至17:13。","links":[["叡山电车2026秋季时刻表","https://eizandensha.co.jp/information/"],["叡山电车枫叶隧道信息","https://eizandensha.co.jp/"],["琉璃光院地图","https://www.google.com/maps/search/?api=1&query=Rurikoin+Temple+Kyoto"],["贵船神社地图","https://www.google.com/maps/search/?api=1&query=Kifune+Shrine+Kyoto"],["京都天气","https://www.jma.go.jp/bosai/forecast/"],["瑠璃光院2026秋季特别拝观（官方）","https://rurikoin.komyoji.com/"],["贵船神社红叶点灯信息（京阪）","https://www.keihan.co.jp/momiji/kyoto/spot/kifunejinya.html"],["叡山电车红叶慢行/点灯（京都观光官方）","https://ja.kyoto.travel/event/single.php?event_id=13097"],["东福寺夜间特别拝观","https://souda-kyoto.jp/plan/autumn_sp/"]],"weather_checked":"2026-11-26（日本当地时间）","alerts":[["清水寺晚霞时间要求","新增安排：清水寺需在15:00前到达，并预留时间等待晚霞。当天还包含琉璃光院、东福寺、贵船神社及叡山电车返程，需重新核算交通时间，并视时间压缩青莲院、御金神社等弹性项目。","warn"],["瑠璃光院预约时间需核对","原表写09:20–09:40；官网目前公布秋季特别拝观时间为10:00–17:00（16:30截止入场），预约期间为11月13日–12月6日。请以你手中的预约凭证为准，特别核对09:20是否为预约入场时段/集合时间。","warn"],["贵船神社夜间点灯已结束","贵船神社2026年红叶点灯活动公布日期为11月7日–24日；11月29日不在活动期间。可保留贵船神社白天参拜，但不要把当晚灯笼点灯当作既定项目。","warn"],["叡山电车枫叶隧道仍有灯光","市原—二之濑“枫叶隧道”慢行与点灯活动持续至12月6日；11月29日为红叶休日时刻表日。晚间返程可观赏列车经过隧道的灯光，具体班次以官方时刻表为准。","good"],["路线强度","琉璃光院→东福寺→贵船横跨京都南北，交通耗时较长。青莲院、御金神社、檀王法林寺按体力与时间弹性取舍，不要硬塞进主线。","info"]],"todos":["15:00前抵达清水寺，预留时间等待清水寺晚霞","打开瑠璃光院预约凭证，核对09:20–09:40与官网10:00开门时间","确认琉璃光院预约/入场方式","确认贵船神社不再有11/29红叶点灯","查叡山电车红叶休日时刻表与回程末班","准备防雨、防滑与保暖装备"]},{"date":"11月30日","dow":"星期一","city":"京都 · 宇治","title":"宇治半日 + 任天堂博物馆 + 清水夜枫","stay":"京都：23-1 Yakatachō, 下京区, 京都 600-8205, 日本","route":[["宇治站","Uji Station"],["中村藤吉本店","Nakamura Tokichi Uji Honten"],["任天堂博物馆","Nintendo Museum"],["清水寺","Kiyomizu-dera"]],"stops":[{"name":"宇治站","lat":34.8903,"lon":135.8006,"note":"上午前往宇治"},{"name":"中村藤吉本店 宇治本店","lat":34.8897,"lon":135.8003,"note":"原表列为早餐/宇治重点"},{"name":"任天堂博物馆","lat":34.9252,"lon":135.78,"note":"预约14:00–14:30，按票面入场时段到达"},{"name":"清水寺","lat":34.9949,"lon":135.785,"note":"夜枫；原表备注最后一天"}],"itinerary":"早上到宇治 → 14:00–14:30 任天堂博物馆预约入场 → 晚上清水寺夜枫（原表注明最后一天）。","food":"早餐：中村藤吉本店。午餐：肉屋黒川 黑毛和牛饭（排队非常久）或随机应变；任天堂博物馆内有餐厅。晚餐：考虑11月29日列出的餐厅备选。","foodlist":"中村藤吉本店 宇治本店；肉屋黒川 黑毛和牛饭（超级排队）；任天堂博物馆餐厅；京都11月29日餐饮备选列表。","notes":"任天堂博物馆预约时间14:00–14:30。清水寺夜枫为原表明确安排，不删除。","extra":"建议上午宇治不要安排过多点位，提前从宇治出发前往任天堂博物馆；预约时段通常是入场窗口而非建议迟到时间。确认馆内餐厅/商店的入场规则与支付方式。清水寺夜间特别拝观以寺方公告为准，出发前再次确认入场截止时间和夜间交通。","weather":"京都：晴，约5–18℃，昼夜温差明显。早晨宇治较冷，夜间清水寺需加外套。","sunset":"京都日落约16:45。","links":[["任天堂博物馆官方","https://museum.nintendo.com/"],["中村藤吉本店","https://www.tokichi.jp/"],["清水寺官方","https://www.kiyomizudera.or.jp/"],["宇治地图","https://www.google.com/maps/search/?api=1&query=Uji+Kyoto"],["任天堂博物馆官方参观信息","https://museum.nintendo.com/en/index.html"]],"weather_checked":"2026-11-26（日本当地时间）","alerts":[["任天堂博物馆入馆","原表预约14:00–14:30。馆方公布营业10:00–20:00；博物馆距近铁小仓站东口约5分钟、JR小仓站北口约8分钟，馆方要求使用公共交通，不建议打车。咖啡厅和商店仅限持票入馆者进入。","good"],["清水寺夜枫","原表明确安排“清水夜枫最后一天”，保留为当晚重点；出发前核对清水寺当日夜间特别拝观的最终入场时间。","warn"]],"todos":["确认任天堂博物馆14:00–14:30预约二维码","确认宇治离开时间与前往小仓站路线","确认清水寺夜间特别拝观最后入场时间","准备夜间交通与返程路线"]},{"date":"12月1日","dow":"星期二","city":"京都 → 和歌山","title":"转场日 · 京都前往和歌山","stay":"和歌山城市酒店（Wakayama Urban Hotel - Wakayama Station）","route":[["京都站","Kyoto Station"],["新大阪站","Shin-Osaka Station"],["和歌山站","Wakayama Station"],["花山温泉","Hanayama Onsen"]],"stops":[{"name":"京都站","lat":34.9858,"lon":135.7588,"note":"出发站"},{"name":"新大阪站","lat":34.7335,"lon":135.5001,"note":"原表提示需经新大阪乘黑潮号到和歌山"},{"name":"和歌山站","lat":34.2324,"lon":135.1917,"note":"酒店在车站附近"},{"name":"花山温泉","lat":34.2405,"lon":135.21,"note":"原表为考虑项，出发前核实营业/交通"}],"itinerary":"京都—和歌山。原表注明“后方5—8号车”。抵达后可考虑花山温泉。","food":"早餐：自行解决。备选：moment coffee kyōto；アマム ダコタン（需预约）。抵达和歌山后：ラーメンまるイ 十二番丁店（超级葱花拉面）。","foodlist":"Sarashina Honten（更科本店荞麦面）；中華そば専門店（和歌山风格酱油拉面）；ラーメンまるイ 十二番丁店（超级葱花拉面）。","notes":"原表：可用周游券提前预约特急くろしお到和歌山；需先坐到新大阪，再从新大阪乘黑潮号到和歌山；新大阪至和歌山黑潮号约一小时一班，时间不合适可坐普通车。原表另强调：必须提前预约12月2日黑潮号往返白滨，错过时间需重新预约。织围巾需要早到（具体店/地点未注明）。","extra":"重点核对周游券可乘区间、指定席预约状态、车厢号及新大阪换乘时间。不要把“后方5—8号车”误认为已确认座位号。白滨往返车票是本次行程关键约束，建议在出发前一天再次确认去回程列车和指定席凭证。花山温泉需核实周二营业时间、交通方式及是否需要毛巾/入浴用品。","weather":"京都/和歌山：晴，约8–22℃。白天偏暖，早晚仍凉；转场时注意车站空调与室外温差。","sunset":"京都约16:45；和歌山约16:50（近似天文参考）。","links":[["JR西日本官方预约","https://www.westjr.co.jp/global/sc/"],["黑潮号时刻表参考（2026年10月版，非JR官网）","https://jr-group.jp/kuroshio-timetable/"],["和歌山天气","https://weathernews.jp/onebox/tenki/wakayama/"],["花山温泉地图","https://www.google.com/maps/search/?api=1&query=Hanayama+Onsen+Wakayama"],["花山温泉日归入浴（官方）","https://www.hanayamaonsen.com/dayuse/"]],"weather_checked":"2026-11-26（日本当地时间）","alerts":[["花山温泉可作为弹性项目","花山温泉日归入浴公布时间为08:00–22:00（最晚21:00受理），每周四休馆；12月1日为周二，按常规营业日处理。若要乘接驳车，需提前电话预约。","info"],["黑潮号指定席","你持有关西广域铁路周游券。网页暂不把任何列车标记为“已预约”：请把JR-WEST官网预约结果、列车号、车厢/座位及领取/乘车凭证填入下方记录。","warn"]],"todos":["确认京都→新大阪→和歌山转乘方案","确认黑潮号指定席预约记录/车厢/座位","核对周游券与指定席券的使用/领取方式","若去花山温泉，提前确认交通或预约接驳车","确认“织围巾”地点与营业时间"]},{"date":"12月2日","dow":"星期三","city":"和歌山 · 白滨往返","title":"白滨海岸一日游","stay":"和歌山城市酒店（Wakayama Urban Hotel - Wakayama Station）","route":[["白滨海鲜市场","Toretore Market Shirahama"],["欢喜神社","Kanki Shrine Shirahama"],["圆月岛","Engetsuto"],["白良滨","Shirarahama Beach"],["崎之汤","Saki-no-yu Onsen"],["千叠敷","Senjojiki"],["三段壁","Sandanbeki"]],"stops":[{"name":"白滨站","lat":33.678,"lon":135.386,"note":"原表计划乘JR前往白滨"},{"name":"白滨海鲜市场（Toretore）","lat":33.6794,"lon":135.3495,"note":"原表称第一场解体秀约11点，务必现场确认"},{"name":"欢喜神社","lat":33.6908,"lon":135.344,"note":"原表安排点"},{"name":"圆月岛","lat":33.691,"lon":135.333,"note":"海岸景观"},{"name":"白良滨","lat":33.6805,"lon":135.342,"note":"沙滩附近午餐"},{"name":"崎之汤","lat":33.6767,"lon":135.3392,"note":"露天海景温泉，注意海况与营业信息"},{"name":"千叠敷","lat":33.6797,"lon":135.3374,"note":"原表标注夕阳"},{"name":"三段壁","lat":33.6748,"lon":135.3425,"note":"海蚀崖景点"}],"itinerary":"白滨当日往返。原表流程：海鲜市场→欢喜神社→圆月岛→白滨沙滩（进食）→崎之汤？→千叠敷→三段壁→口紅の碑（选取）→Dakishimetai（鲷鱼拉面）→回程。去程最早08:48–10:10；回程最晚19:37（均为原表记录，具体列车号/站点待核实）。","food":"早餐：白滨海鲜市场。午餐：白滨沙滩附近拉面或披萨。晚餐：根据拉面排队时间调整；可选Dakishimetai（鲷鱼拉面，原表记录营业11:00–14:30、17:00–21:30）或ら〜めん幕末 南紀白浜；SUNTIDE Cafe＆Bar Shiraraham（沙滩旁咖啡/披萨）。","foodlist":"白滨海鲜市场（第一场解体秀应该是11点）；Dakishimetai（鲷鱼拉面，排队王？原表记录11:00–14:30、17:00–21:30）；ら〜めん幕末 南紀白浜；SUNTIDE Cafe＆Bar Shiraraham（沙滩旁咖啡披萨）。","notes":"原表：去程最早08:48–10:10；回程最晚19:37；千叠敷夕阳；下车购买one day pass。崎之汤温泉、长生之汤均列入当天考虑。","extra":"白滨景点分散，建议下车后先确认公交一日券的适用范围、售票点和末班车。原表写的08:48–10:10和19:37是待复核的时刻范围，不要只凭此文字上车。崎之汤露天池受海浪/天气影响，需当天确认是否开放；如风浪大先去市场、圆月岛和室内餐饮，再视情况调整。海边日落较早，千叠敷日落拍摄要预留步行与公交时间，不能把日落时间当作回程时间。","weather":"白滨：多云间晴，约9–21℃，白天降水概率约1%。海边风感可能明显；千叠敷、三段壁注意防风。","sunset":"白滨日落约16:50（近似天文参考）；千叠敷建议至少提前30–45分钟抵达。","links":[["JR西日本列车查询","https://www.westjr.co.jp/global/sc/"],["白滨町天气","https://weathernews.jp/onebox/tenki/wakayama/30401/"],["白滨公交/明光巴士","https://www.meikobus.jp/"],["崎之汤地图","https://www.google.com/maps/search/?api=1&query=Saki-no-yu+Shirahama"],["白滨海鲜市场地图","https://www.google.com/maps/search/?api=1&query=Toretore+Market+Shirahama"],["JR西日本列车时刻详情（黑潮号）","https://timetable.jr-odekake.net/"],["Toretore市场金枪鱼解体秀Q&A","https://toretore.com/ichiba/qa.html"],["崎之汤（白滨町官方）","https://www.town.shirahama.wakayama.jp/kanko/onsen/1454046714439.html"],["明光巴士白滨线路时刻表","https://meikobus.jp/news/scheduledbus/4003/"]],"weather_checked":"2026-11-26（日本当地时间）","alerts":[["白滨去程08:48–10:10需按日期复核","原表时刻与“くろしお1号”公开时刻相符，但JR列车详情页标注该班次为周六/周日运行，而12月2日是周三；不同公开时刻资料存在不一致。请务必按2026-12-02日期核对你的实际预约凭证，不要仅凭08:48–10:10上车。","warn"],["返程19:37","19:37与白滨站“くろしお36号”时刻相符；JR列车详情页标注该车周六、周日停运，12月2日为周三，仍应以该日期的预约凭证为准。黑潮号为全车指定席。","info"],["金枪鱼解体秀不是固定11点","Toretore市场说明：解体时间按当天客流决定，通常在11:00–13:00左右；平日约1–2场，不保证11:00准时开始。","info"],["崎之汤周三常规营业","白滨町公布10月–3月营业08:00–17:00，最晚16:30入场，常规无固定休息日；无肥皂/洗发水使用条件。当天仍需留意海况、临时维护与入场限制。","good"],["海岸线公交","景点分散，建议下车后先确认一日券适用范围、售票位置及末班车。圆月岛、白良滨、崎之汤、千叠敷、三段壁不要只按地图直线距离估算。","warn"]],"todos":["核实12/2去程黑潮号实际车次（原表08:48–10:10存在运行日疑点）","核实19:37返程列车是否已预约","确认白滨巴士一日券购买点与适用范围","到Toretore后询问当天解体秀时间","崎之汤最晚16:30入场，按海况决定是否前往","预留回白滨站与乘车缓冲时间"]},{"date":"12月3日","dow":"星期四","city":"和歌山 → 贵志 → 大阪","title":"猫站长巡礼 · 前往大阪","stay":"大阪：Tachibana, Nishinari Ward, Osaka 557-0051, Japan（原表地址）","route":[["和歌山站","Wakayama Station"],["贵志站","Kishi Station"],["伊太祈曽站","Idakiso Station"],["大阪住宿区域","Tachibana, Nishinari Ward, Osaka"]],"stops":[{"name":"和歌山站","lat":34.2324,"lon":135.1917,"note":"贵志川线起点"},{"name":"贵志站","lat":34.2086,"lon":135.3122,"note":"猫站长/车站商店，班次需按当日时刻表"},{"name":"伊太祈曽站","lat":34.213,"lon":135.25,"note":"原表计划看五玉（ごたま）"},{"name":"大阪住宿区域","lat":34.6385,"lon":135.4935,"note":"西成区橘一带，具体门牌请导航核对"}],"itinerary":"上午视情况：贵志站（貴志駅）—六玉（ろくたま）—伊太祈曽站（伊太祈曽駅）—五玉（ごたま）。下午前往大阪，寄存行李；计划秀望台观景鸟居。到大阪后视情况安排眼镜、三宝乐啤酒。","food":"抵达大阪后按时间灵活安排。可参考阪急地下美食街：咖喱面包、卯吉炸鸡皮、toriyoshi鸡肉熟食、琥珀糖。","foodlist":"JINS、OWNDAYS、眼鏡市場（配眼镜？）；阪急地下美食街（咖喱面包、卯吉炸鸡皮、toriyoshi鸡肉熟食、琥珀糖）；手打うどん 香川 北新地店（咖喱乌冬）；うどん棒 大阪店（米其林乌冬，梅田地下）；関東煮 きくや；うなぎ 串料理 いづも ルクア（梅田大份鳗鱼）；サッポロ生ビール黒ラベル THE BAR OSAKA（三宝乐，梅田）；カレー&カフェ グリーンハウス（印度菜）。","notes":"行李寄存。贵志站游览。原表猫站长称呼：贵志站六玉（ろくたま）、伊太祈曽站五玉（ごたま）。下午到大阪后秀望台观景鸟居；眼镜、三宝乐啤酒按情况调整。","extra":"贵志川线是和歌山电铁，建议先查当日平日时刻表并按往返顺序规划，不要把猫站长出勤时间等同于列车发车时间。猫站长轮值可能调整，现场以车站公告为准。大阪住宿地址是区域级地址，建议补充具体门牌/公寓名称后再导航。秀望台“观景鸟居”地名可能存在同名/定位歧义，本版保留为待确认地点，不在地图上擅自放置精确坐标。","weather":"大阪：部分晴，约12–20℃，白天降水概率约7%。早晨可能有零星阵雨，带轻便雨具即可。","sunset":"大阪日落约16:48（近似天文参考）。","links":[["和歌山电铁贵志川线2026年11月时刻表","https://www.wakayama-dentetsu.co.jp/timetable/pc/202611/index.html"],["和歌山电铁官网","https://www.wakayama-dentetsu.co.jp/"],["大阪天气","https://www.jma.go.jp/bosai/forecast/"],["大阪梅田地图","https://www.google.com/maps/search/?api=1&query=Osaka+Umeda"],["和歌山电铁猫站长勤務表（官方）","https://wakayama-dentetsu.co.jp/"],["和歌山站9号站台施工公告（官方）","https://wakayama-dentetsu.co.jp/info/17202/"],["贵志川线各站时刻表（官方）","https://wakayama-dentetsu.co.jp/"]],"weather_checked":"2026-11-26（日本当地时间）","alerts":[["猫站长班表（周四）","按和歌山电铁目前公布的每周勤務表：贵志站为六玉（ろくたま），伊太祈曽站为五玉/ごたま；工作时间均为10:00–16:00。身体状况、天气或运营安排可能临时改变。","good"],["和歌山站9号站台施工","和歌山电铁公告施工期为2026年10月22日–12月15日，涉及9号站台及楼梯区域，通道可能变窄或临时调整；按现场指示通行。","warn"],["猫站长礼仪","官方提醒：不要敲玻璃或强行叫醒猫站长，不可触摸；拍照不要使用闪光灯。","info"],["大阪住宿定位","原表只提供Tachibana、Nishinari Ward的区域级地址，没有具体门牌/房间信息。地图上的住宿点仅为区域参考，不能用于最后一段步行导航。","warn"]],"todos":["按周四班表优先查看贵志站六玉、伊太祈曽站五玉","确认猫站长当天是否临时休息","和歌山站留意9号站台施工改道","确认行李寄存地点与取件时间","补全大阪住宿门牌后再规划步行路线","确认“秀望台观景鸟居”具体定位"]},{"date":"12月4日","dow":"星期五","city":"大阪 · 环球影城","title":"全天 · 日本环球影城","stay":"大阪：Tachibana, Nishinari Ward, Osaka 557-0052, Japan（原表地址）","route":[["大阪住宿","Tachibana Nishinari Osaka"],["日本环球影城","Universal Studios Japan"]],"stops":[{"name":"大阪住宿区域","lat":34.6385,"lon":135.4935,"note":"具体门牌待补充"},{"name":"日本环球影城","lat":34.6654,"lon":135.4323,"note":"全天游玩，官方营业时间临近再次确认"}],"itinerary":"环球影城全天。原表未提供入园时间、快速通行证项目或具体游玩路线。","food":"原表未填写。建议优先使用园区内餐饮，或在入园前确认餐厅预约/整理券规则。","foodlist":"","notes":"环球影城。","extra":"USJ官方营业时间可能调整，且实际开园可能早于公告时间。提前确认门票二维码、快速通行证时间、超级任天堂世界入场整理券/预约规则、禁带物品和交通末班车。园区很大，建议按已购买的Express Pass时间反推动线；不要把非官方攻略中的营业时间当最终依据。","weather":"大阪：多云，约11–19℃，白天降水概率约11%；夜间降雨概率升高。环球影城全天建议带轻便雨具。","sunset":"大阪日落约16:48（近似天文参考）。","links":[["USJ官方营业时间/演出日程","https://www.usj.co.jp/web/en/us/park-guide/schedule/park-hour2"],["USJ官方园区信息","https://www.usj.co.jp/web/en/us"],["大阪天气","https://www.jma.go.jp/bosai/forecast/"],["USJ地图","https://www.google.com/maps/search/?api=1&query=Universal+Studios+Japan"],["USJ官方营业时间与演出日程","https://www.usj.co.jp/web/ja/jp/park-guide/schedule/park-hour2"],["USJ官方App说明","https://www.usj.co.jp/web/ja/jp/park-guide/schedule/park-hour/"]],"weather_checked":"2026-11-26（日本当地时间）","alerts":[["USJ营业时间","第三方日历目前列出12月4日预计营业09:00–19:00；USJ官方说明营业时间可能临时变更，且有时会提前入园。请在12月3日晚及入园当天再次看官方日历和官方App。","warn"],["快速通行证与任天堂园区","原表没有记录Express Pass项目时段或超级任天堂世界入场整理券。请以已购票券为准，先把所有指定时间录入下方记录，再倒推园内路线。","info"]],"todos":["提前打开USJ官方App并登录","确认门票二维码与入园日期","把Express Pass各项目时段录入下方备注","确认超级任天堂世界入场方式","前一晚再次核对官方营业时间/休止设施","带轻便雨具与充电宝"]},{"date":"12月5日","dow":"星期六","city":"大阪自由活动","title":"购物 · 美食 · 城市漫游","stay":"大阪：Tachibana, Nishinari Ward, Osaka 557-0053, Japan（原表地址）","route":[["大阪住宿","Tachibana Nishinari Osaka"],["梅田","Umeda Osaka"],["阪急百货/地下美食街","Hankyu Umeda"],["关东煮菊屋","Kikuya Oden Osaka"],["黑标啤酒吧","Sapporo Black Label THE BAR OSAKA"]],"stops":[{"name":"大阪住宿区域","lat":34.6385,"lon":135.4935,"note":"具体门牌待补充"},{"name":"梅田站区","lat":34.7025,"lon":135.4959,"note":"购物与餐饮集中区域"},{"name":"阪急百货梅田本店","lat":34.7024,"lon":135.498,"note":"地下食品卖场/伴手礼"},{"name":"関東煮 きくや","lat":34.6658,"lon":135.5005,"note":"原表餐厅备选，需确认营业与排队"},{"name":"Sapporo THE BAR OSAKA","lat":34.7025,"lon":135.495,"note":"原表三宝乐计划，核实营业与入店条件"}],"itinerary":"大阪自由活动、采购。原表重点：眼镜、三宝乐啤酒，后续根据情况调整。","food":"参考大阪餐饮备选：手打うどん 香川 北新地店（咖喱乌冬）；うどん棒 大阪店（米其林乌冬）；関東煮 きくや；うなぎ 串料理 いづも ルクア；サッポロ生ビール黒ラベル THE BAR OSAKA；カレー&カフェ グリーンハウス。","foodlist":"JINS、OWNDAYS、眼鏡市場；阪急地下美食街（咖喱面包、卯吉炸鸡皮、toriyoshi鸡肉熟食、琥珀糖）；手打うどん 香川 北新地店；うどん棒 大阪店；関東煮 きくや；うなぎ 串料理 いづも ルクア；サッポロ生ビール黒ラベル THE BAR OSAKA；カレー&カフェ グリーンハウス。","notes":"采购。","extra":"配眼镜建议先确认是否能在离境前取件、镜片加工时间、护照/免税条件；若要免税，携带护照原件。梅田地下街复杂，建议把购物和餐饮集中在梅田同一区域，减少来回移动。酒吧如有年龄/入店限制或最后点单时间，以店家当日公告为准。","weather":"大阪：多云，约11–19℃；白天有阵雨可能（约55%），上午外出建议带伞，室内购物可作为弹性安排。","sunset":"大阪日落约16:48（近似天文参考）。","links":[["阪急百货梅田本店","https://www.hankyu-dept.co.jp/"],["JINS官方店铺查询","https://www.jins.com/jp/"],["OWNDAYS店铺查询","https://www.owndays.com/jp/ja"],["大阪天气","https://www.jma.go.jp/bosai/forecast/"],["梅田地图","https://www.google.com/maps/search/?api=1&query=Umeda+Osaka"]],"weather_checked":"2026-11-26（日本当地时间）","alerts":[["配眼镜取件时间","原表计划JINS、OWNDAYS、眼鏡市場。若要离境前取镜，进店先确认镜片库存、加工时长、取件门店与免税条件；免税需按店铺当日规则办理。","info"],["雨天弹性","当前预报提示白天有阵雨可能；梅田地下街、百货与车站商场可作为雨天采购动线。","info"]],"todos":["确定眼镜店并先问镜片加工/取件时长","随身携带护照以便办理免税","把梅田购物与餐饮集中安排","留意阵雨，准备室内备选路线"]},{"date":"12月6日","dow":"星期日","city":"大阪 → 返程","title":"返程日","stay":"离开","route":[["大阪住宿区域","Tachibana Nishinari Osaka"],["关西国际机场","Kansai International Airport"]],"stops":[{"name":"大阪住宿区域","lat":34.6385,"lon":135.4935,"note":"原表住宿区域"},{"name":"关西国际机场","lat":34.4347,"lon":135.244,"note":"返程机场"}],"itinerary":"大阪退房，前往机场，返程。原表未填写航班时间。","food":"原表未填写。建议根据航班时间在车站或机场解决早餐/午餐。","foodlist":"","notes":"原表仅写“离开”。","extra":"返程航班号、起飞时间、航站楼、行李额度及机场到达建议时间尚未在原表中提供。请至少提前核对航班值机柜台、航站楼和交通方案；预留交通延误及退税/托运行李时间。","weather":"大阪/关西机场：约8–15℃，下午有阵雨可能。返程前再次核对逐小时天气与机场交通。","sunset":"无需作为行程安排依据。","links":[["关西机场航班信息","https://www.kansai-airport.or.jp/en/flight/"],["关西机场交通","https://www.kansai-airport.or.jp/en/access/"],["大阪天气","https://www.jma.go.jp/bosai/forecast/"]],"weather_checked":"2026-11-26（日本当地时间）","alerts":[["返程航班信息缺失","原表只写“离开”，没有航班号、起飞时间、航站楼。请在下方补充记录中填写；之后才能准确反推离开住宿的时间。","warn"]],"todos":["补全返程航班号、起飞时间与航站楼","确认退房与行李安排","按航班时间反推前往关西机场的交通","预留值机、托运与安检时间"]}],"pools":{"京都":"moment coffee kyōto（漂亮早饭）；祇園 鰻 川藤（需要预定3k-5k）；吟醸らーめん久保田（蘸面）；Goodman Roaster Kyoto（备选咖啡店）；牛禅寿喜烧放题（推荐第三挡？）；京都柳小路TAKA（立吞烧鸟*）；400℃ PIZZA KYOTO（肥美披萨*）；セアブラノ神（背脂之神拉面*）；梅園 Umezono（红豆年糕汤/酱油团子！*）；Advino 熟成牛排館（微微贵*）；アマム ダコタン（很顶的面包店，要预约*）；くちばしモダン（烧鸟6600套餐*）。\n\n中村藤吉本店 宇治本店；肉屋黒川 黑毛和牛饭（超级排队）；任天堂博物馆餐厅；京都11月29日餐饮备选列表。\n\n京都站地下美食街；客万来まねきだこ 京都AVANTI店（章鱼小丸子拼盘）；京都站10楼拉面小路；伊势丹美食街。","和歌山":"Sarashina Honten（更科本店荞麦面）；中華そば専門店（和歌山风格酱油拉面）；ラーメンまるイ 十二番丁店（超级葱花拉面）。","白滨":"白滨海鲜市场（第一场解体秀应该是11点）；Dakishimetai（鲷鱼拉面，排队王？原表记录11:00–14:30、17:00–21:30）；ら〜めん幕末 南紀白浜；SUNTIDE Cafe＆Bar Shiraraham（沙滩旁咖啡披萨）。","大阪":"JINS、OWNDAYS、眼鏡市場（配眼镜？）；阪急地下美食街（咖喱面包、卯吉炸鸡皮、toriyoshi鸡肉熟食、琥珀糖）；手打うどん 香川 北新地店（咖喱乌冬）；うどん棒 大阪店（米其林乌冬，梅田地下）；関東煮 きくや；うなぎ 串料理 いづも ルクア（梅田大份鳗鱼）；サッポロ生ビール黒ラベル THE BAR OSAKA（三宝乐，梅田）；カレー&カフェ グリーンハウス（印度菜）。\n\n"}};
+let current=0, map=null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function mapUrl(q){return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);}
+function directionsUrl(stops){return "https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(stops[0].name)+"&destination="+encodeURIComponent(stops[stops.length-1].name)+"&waypoints="+encodeURIComponent(stops.slice(1,-1).map(x=>x.name).join("|"));}
+function getPoolKey(d){
+  if(d.date==="12月3日"||d.date==="12月5日") return "大阪";
+  if(d.date==="12月2日") return "白滨";
+  if(d.date==="12月1日") return "和歌山";
+  if(d.city.includes("京都")) return "京都";
+  if(d.city.includes("大阪")) return "大阪";
+  return "";
+}
+function renderNav(){
+  $("#nav").innerHTML=DATA.days.map((d,i)=>`<button class="${i===current?'active':''}" data-i="${i}">${d.date.replace("月","/")}</button>`).join("");
+  $("#nav").querySelectorAll("button").forEach(b=>b.onclick=()=>show(+b.dataset.i));
+}
+function savedChecks(day){
+  let key="jp_trip_checks_"+day.date, saved={};
+  try{saved=JSON.parse(localStorage.getItem(key)||"{}")}catch(e){}
+  return (day.todos||[]).map((x,i)=>`<label class="check"><input type="checkbox" data-check="${i}" ${saved[i]?'checked':''}><span>${esc(x)}</span></label>`).join("");
+}
+function savedNote(day){
+  try{return localStorage.getItem("jp_trip_note_"+day.date)||""}catch(e){return ""}
+}
+function renderMap(day){
+  if(map){try{map.remove()}catch(e){}map=null}
+  const el=$("#map"), pts=day.stops||[];
+  if(!pts.length){el.innerHTML='<div style="padding:18px">本日没有可定位的明确点位。</div>';return}
+  if(!window.maplibregl){
+    el.innerHTML='<div style="padding:18px">地图组件未能加载。请检查网络连接，或使用下方 Google Maps 导航链接。</div>';
+    return;
+  }
+  el.innerHTML="";
+  const center=pts.length===1?[pts[0].lon,pts[0].lat]:[
+    pts.reduce((v,p)=>v+p.lon,0)/pts.length,
+    pts.reduce((v,p)=>v+p.lat,0)/pts.length
+  ];
+  map=new maplibregl.Map({
+    container:"map",
+    style:"https://tiles.openfreemap.org/styles/positron",
+    center:center,
+    zoom:pts.length===1?13:7,
+    attributionControl:true,
+    cooperativeGestures:true
+  });
+  map.addControl(new maplibregl.NavigationControl({showCompass:false}),"top-left");
+  map.addControl(new maplibregl.ScaleControl({maxWidth:100,unit:"metric"}),"bottom-left");
+  map.on("load",()=>{
+    const bounds=new maplibregl.LngLatBounds();
+    pts.forEach((p,i)=>{
+      const node=document.createElement("div");
+      node.className="trip-marker";
+      node.innerHTML=`<span>${i+1}</span>`;
+      node.setAttribute("aria-label",p.name);
+      const popup=new maplibregl.Popup({offset:18,maxWidth:"240px"}).setHTML(
+        `<strong>${esc(p.name)}</strong><br>${esc(p.note||"")}<br><a target="_blank" rel="noopener" href="${mapUrl(p.name)}">打开地图 ↗</a>`
+      );
+      new maplibregl.Marker({element:node,anchor:"bottom"})
+        .setLngLat([p.lon,p.lat]).setPopup(popup).addTo(map);
+      bounds.extend([p.lon,p.lat]);
+    });
+    const isFlightDay=day.date==="11月27日"||day.date==="11月28日";
+    if(pts.length>1&&!isFlightDay){
+      map.addSource("trip-route",{type:"geojson",data:{
+        type:"Feature",properties:{},geometry:{
+          type:"LineString",coordinates:pts.map(p=>[p.lon,p.lat])
+        }
+      }});
+      map.addLayer({id:"trip-route-line",type:"line",source:"trip-route",
+        paint:{"line-color":"#507865","line-width":3,"line-opacity":0.8,"line-dasharray":[2,2]}});
+    }
+    if(pts.length>1)map.fitBounds(bounds,{padding:{top:45,bottom:45,left:45,right:45},maxZoom:13});
+    else map.setZoom(13);
+  });
+  map.on("error",e=>{
+    if(e?.error) console.warn("OpenFreeMap loading error:",e.error);
+  });
+  setTimeout(()=>map&&map.resize(),300);
+}
+function renderPool(pool){
+  if(!pool)return "原表暂无该城市餐饮备选。";
+  const items=pool.split(/[；;\n]+/).map(x=>x.trim()).filter(Boolean);
+  return `<div class="poolgrid">${items.map(x=>`<div class="poolitem"><span>${esc(x)}</span><a target="_blank" rel="noopener" href="${mapUrl(x)}">地图 ↗</a></div>`).join("")}</div>`;
+}
+function alertClass(type){return type==="warn"?"warn":type==="good"?"good":"info";}
+function cityScene(day){
+  const d=day.date;
+  const scenes={
+    "11月27日":{
+      name:"澳门 · 启程",sub:"MACAU · HISTORIC STREETS",
+      src:"https://upload.wikimedia.org/wikipedia/commons/5/5a/LargoDoSenado_Buildings.JPG",
+      alt:"澳门议事亭前地葡式历史建筑与黑白波浪纹地砖",credit:"照片：Wikimedia Commons"
+    },
+    "11月28日":{
+      name:"京都 · 抵达古都",sub:"KYOTO · AUTUMN CITY",
+      src:"https://res-4.cloudinary.com/jnto/image/upload/w_1000%2Ch_667%2Cc_fill%2Cf_auto%2Cfl_lossy%2Cq_auto/v1/media/filer_public/33/01/33017278-5f71-418d-92d3-47badf7c86e7/kiyomizudera44_jkvbcy",
+      alt:"京都清水寺三重塔与红色枫叶",credit:"照片：JNTO"
+    },
+    "11月29日":{
+      name:"京都 · 古寺红叶",sub:"KYOTO · AUTUMN LEAVES",
+      src:"https://res-4.cloudinary.com/jnto/image/upload/w_1000%2Ch_667%2Cc_fill%2Cf_auto%2Cfl_lossy%2Cq_auto/v1/media/filer_public/33/01/33017278-5f71-418d-92d3-47badf7c86e7/kiyomizudera44_jkvbcy",
+      alt:"京都清水寺三重塔与红色枫叶",credit:"照片：JNTO"
+    },
+    "11月30日":{
+      name:"宇治 · 凤凰堂水影",sub:"UJI · BYODO-IN TEMPLE",
+      src:"https://cdn-imgix.headout.com/media/images/b5ed4d64349d281ead80c228f9e3af69-29477-kyoto-nara-and-kyoto-one-day-bus-tour-09.jpg?auto=compress%2Cformat&crop=faces&fit=min&h=651&w=1041.6000000000001",
+      alt:"宇治平等院凤凰堂与池水倒影",credit:"照片：Headout"
+    },
+    "12月1日":{
+      name:"和歌山 · 城下町与温泉",sub:"WAKAYAMA · LOCAL JOURNEY",
+      src:"https://cdn.4travel.jp/img/tcs/t/tips/pict/src/161/197/src_16119707.jpg?updated_at=1546243181",
+      alt:"和歌山电铁草莓列车",credit:"照片：4travel"
+    },
+    "12月2日":{
+      name:"白滨 · 太平洋海岸",sub:"SHIRAHAMA · COASTAL LIGHT",
+      src:"https://images.trvl-media.com/place/553248621532771101/e75b4fd0-2232-464c-9137-4569974d7f1c.jpg?h=580&impolicy=fcrop&q=mediumHigh&w=1040",
+      alt:"白滨千叠敷海蚀岩台与太平洋",credit:"照片：Expedia"
+    },
+    "12月3日":{
+      name:"和歌山 · 贵志川线",sub:"WAKAYAMA · KISHIGAWA LINE",
+      src:"https://railway-catalog.com/06/210314IMG_8974l.jpg",
+      alt:"和歌山电铁草莓列车",credit:"照片：Railway Catalog"
+    },
+    "12月4日":{
+      name:"大阪 · 环球影城之日",sub:"OSAKA · CITY LIGHTS",
+      src:"https://cmstravelmedia.webjet.com.au/wp-uploads/2025/01/67a17cfd63f2e-67a17cfd63f2fOsaka-japan-blog.png-2048x1368.png",
+      alt:"大阪道顿堀夜景与霓虹灯",credit:"照片：Webjet"
+    },
+    "12月5日":{
+      name:"大阪 · 城市漫游",sub:"OSAKA · URBAN WALK",
+      src:"https://cmstravelmedia.webjet.com.au/wp-uploads/2025/01/67a17cfd63f2e-67a17cfd63f2fOsaka-japan-blog.png-2048x1368.png",
+      alt:"大阪道顿堀夜景与霓虹灯",credit:"照片：Webjet"
+    },
+    "12月6日":{
+      name:"大阪 · 旅程返程",sub:"OSAKA · UNTIL NEXT TIME",
+      src:"https://cmstravelmedia.webjet.com.au/wp-uploads/2025/01/67a17cfd63f2e-67a17cfd63f2fOsaka-japan-blog.png-2048x1368.png",
+      alt:"大阪道顿堀夜景与霓虹灯",credit:"照片：Webjet"
+    }
+  };
+  const x=scenes[d]||{name:"日本 · 秋日旅途",sub:"AUTUMN JOURNEY",src:"",alt:"日本秋日风景",credit:""};
+  return `<div class="city-scene">
+    <img src="${x.src}" alt="${x.alt}" loading="lazy" referrerpolicy="no-referrer"
+      onerror="this.style.display='none';this.parentElement.style.background='linear-gradient(120deg,#7b3d32,#c27a48 55%,#e2b98d)'">
+    <div class="scene-caption"><b>${x.name}</b>${x.sub}</div>
+    <a class="scene-credit" href="${x.src}" target="_blank" rel="noopener">${x.credit} ↗</a>
+  </div>`;
+}
+function show(i,scroll=true){
+  current=Math.max(0,Math.min(DATA.days.length-1,i));
+  const d=DATA.days[current], pool=DATA.pools[getPoolKey(d)];
+  renderNav();
+  const route=d.stops?.length?`
+    <div class="card">
+      <h3>📍 当日路线地图 <span class="tag">可点击标记</span></h3>
+      <div id="map"></div>
+      <div class="maphint">地图使用 OpenFreeMap 矢量底图；标记为行程点位，虚线仅表示点位先后顺序，不代表实际铁路/公交线路。住宿区域坐标可能为近似定位。</div>
+      <div class="links" style="margin-top:10px">
+        <a target="_blank" rel="noopener" href="${directionsUrl(d.stops)}">打开 Google Maps 路线 ↗</a>
+        ${d.stops.slice(0,5).map(p=>`<a target="_blank" rel="noopener" href="${mapUrl(p.name)}">${esc(p.name)} ↗</a>`).join("")}
+      </div>
+    </div>`:"";
+  const alerts=(d.alerts||[]).map(a=>`<div class="alert ${alertClass(a[2])}"><b>${esc(a[0])}</b>${esc(a[1])}</div>`).join("");
+  const links=(d.links||[]).map(x=>`<a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])} ↗</a>`).join("");
+  $("#content").innerHTML=`
+    <div class="dayhead">
+      <div><div class="sub">${d.dow} · ${d.city}</div><h2>${d.title}</h2><div class="sub">住宿：${esc(d.stay)}</div></div>
+      <div class="daynum">${String(current+1).padStart(2,"0")}<small>/10</small></div>
+    </div>
+    ${cityScene(d)}
+    ${current===0?`<div class="global-alert"><h3>出发前优先核对的三件事</h3><ul>
+      <li>11月29日贵船神社红叶点灯活动已于11月24日结束；叡山电车“枫叶隧道”灯光仍持续至12月6日。</li>
+      <li>11月29日瑠璃光院原表09:20–09:40与官网公布10:00开门时间存在时间差，请核对预约凭证。</li>
+      <li>12月2日白滨去程08:48–10:10的车次/运行日需按12月2日重新核实，不要只凭原表时刻上车。</li>
+    </ul></div>`:""}
+    <div class="card">
+      <h3>🗓 当日概览</h3>
+      <div class="summary">
+        <div class="metric"><b>日期</b><span>${d.date} 2026</span></div>
+        <div class="metric"><b>目的地</b><span>${esc(d.city)}</span></div>
+        <div class="metric"><b>日落参考</b><span>${esc(d.sunset)}</span></div>
+        <div class="metric"><b>天气预报</b><span>${esc(d.weather)}</span></div>
+      </div>
+      <div class="small" style="margin-top:8px">天气查询时间：${esc(d.weather_checked||"2026-11-26")} · 日本当地时间；预报可能更新。</div>
+    </div>
+    ${route}
+    <div class="card"><h3>🧭 行程安排 <span class="tag">原表内容</span></h3>
+      <div class="copy">${esc(d.itinerary)}</div>
+      ${d.stops?.length?`<div class="timeline" style="margin-top:14px">${d.stops.map(p=>`<div class="stop"><b>${esc(p.name)}</b><p>${esc(p.note||"")}</p></div>`).join("")}</div>`:""}
+    </div>
+    <div class="two">
+      <div class="card"><h3>🍜 当日餐食安排 <span class="tag">原表内容</span></h3><div class="copy">${esc(d.food)}</div></div>
+      <div class="card"><h3>🌦 天气与日照 <span class="tag">11/26更新</span></h3><div class="copy">${esc(d.weather)}</div><div class="callout">${esc(d.sunset)}</div></div>
+    </div>
+    <div class="card"><h3>⚠️ 原表备注与注意事项 <span class="tag">完整保留</span></h3><div class="copy">${esc(d.notes)}</div></div>
+    <div class="card"><h3>🔎 已核查补充信息</h3>${alerts||'<div class="small">暂无额外核查提醒。</div>'}<div class="small" style="margin-top:8px">补充内容独立于原表；如与实际预约凭证冲突，以凭证和运营方当天公告为准。</div></div>
+    <div class="card"><h3>☑️ 当天执行清单</h3><div id="checks">${savedChecks(d)}</div><div class="small">勾选状态保存在当前浏览器本地，不会自动同步到其他设备。</div></div>
+    <div class="card"><h3>📝 我的补充记录 / 预约信息</h3>
+      <textarea class="note" id="dayNote" placeholder="可记录航班号、列车号、车厢/座位、预约编号、集合时间、住宿门牌等；自动保存在本机浏览器。">${esc(savedNote(d))}</textarea>
+      <div class="small" style="margin-top:7px">记录只保存在当前浏览器。更换电脑或清理浏览器数据前，请点击页面顶部“导出我的记录”备份。</div>
+    </div>
+    <div class="card"><h3>🍽️ ${esc(getPoolKey(d)||"当地")}餐饮备选库 <span class="tag">同城跨日共享</span></h3>
+      ${renderPool(pool||d.foodlist||"")}
+      <div class="small" style="margin-top:7px">点击每项右侧“地图”可打开地点搜索。营业时间、预约和排队情况以店家当天信息为准。</div>
+    </div>
+    <div class="card"><h3>🔗 实用链接与官方核查入口</h3><div class="links">${links}</div></div>
+  `;
+  $("#checks").querySelectorAll("input").forEach(inp=>inp.onchange=()=>{
+    const key="jp_trip_checks_"+d.date;let s={};try{s=JSON.parse(localStorage.getItem(key)||"{}")}catch(e){}
+    s[inp.dataset.check]=inp.checked;localStorage.setItem(key,JSON.stringify(s));
+  });
+  $("#dayNote").addEventListener("input",e=>{try{localStorage.setItem("jp_trip_note_"+d.date,e.target.value)}catch(err){}});
+  renderMap(d);
+  $("#prev").disabled=current===0;$("#next").disabled=current===DATA.days.length-1;
+  if(scroll)window.scrollTo({top:0,behavior:"smooth"});
+}
+function locateToday(){
+  const f=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tokyo",year:"numeric",month:"2-digit",day:"2-digit"});
+  const today=f.format(new Date());
+  const month=Number(today.slice(5,7)), day=Number(today.slice(8,10)); const label=(month===11?"11月":"12月")+day+"日"; const idx=DATA.days.findIndex(d=>d.date===label);
+  if(idx>=0)show(idx);else show(0);
+}
+function exportNotes(){
+  const out={exportedAt:new Date().toISOString(),trip:"日本十日漫游 2026-11-27至2026-12-06",notes:{},checks:{}};
+  DATA.days.forEach(d=>{
+    try{out.notes[d.date]=localStorage.getItem("jp_trip_note_"+d.date)||"";out.checks[d.date]=JSON.parse(localStorage.getItem("jp_trip_checks_"+d.date)||"{}")}catch(e){}
+  });
+  const blob=new Blob([JSON.stringify(out,null,2)],{type:"application/json;charset=utf-8"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="日本十日漫游_个人记录备份.json";a.click();URL.revokeObjectURL(url);
+}
+$("#prev").onclick=()=>show(current-1);$("#next").onclick=()=>show(current+1);$("#today").onclick=locateToday;
+$("#exportNotes").onclick=exportNotes;
+$("#printDay").onclick=()=>window.print();
+$("#printAll").onclick=()=>{
+  const old=current;let htmls=[];
+  DATA.days.forEach((d,i)=>{show(i,false);htmls.push($("#content").innerHTML)});
+  $("#content").innerHTML=htmls.join('<div style="page-break-before:always"></div>');
+  window.print();show(old,false);
+};
+show(0,false);
+</script>
+</body></html>
